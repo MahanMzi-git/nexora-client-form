@@ -1,0 +1,12 @@
+{
+  "name": "NEXORA discovery form",
+  "platform": "web",
+  "mode": "operate",
+  "authority": "User-supplied implementation brief",
+  "tokens": {
+    "color": { "primary": "#142d4e", "ink": "#20354d", "muted": "#5b6b7d", "page": "#f5f7fa", "surface": "#ffffff", "border": "#dce3ec", "controlBorder": "#7b8da3", "accent": "#245b97", "error": "#a52336" },
+    "font": { "body": "Vazirmatn, Tahoma, sans-serif" },
+    "radius": { "section": "12px", "control": "6px" },
+    "space": [4, 8, 12, 16, 24, 32, 40, 48, 64]
+  }
+}
