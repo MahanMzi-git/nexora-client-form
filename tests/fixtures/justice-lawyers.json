@@ -1,0 +1,743 @@
+{
+  "projectName": "سامانه حقوقی عدالت‌ورزان کوروش",
+  "sections": [
+    {
+      "id": "organization",
+      "title": "اطلاعات مجموعه",
+      "description": "ابتدا با مجموعه و نمایندهٔ پروژه آشنا شویم.",
+      "questions": [
+        {
+          "id": "company",
+          "label": "نام مجموعه",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "representative",
+          "label": "نام و نام خانوادگی نماینده",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "role",
+          "label": "سمت نماینده",
+          "type": "text"
+        },
+        {
+          "id": "phone",
+          "label": "شماره تماس",
+          "type": "tel",
+          "required": true,
+          "placeholder": "0912 345 6789"
+        },
+        {
+          "id": "email",
+          "label": "ایمیل",
+          "type": "email",
+          "required": true,
+          "placeholder": "name@example.com"
+        },
+        {
+          "id": "area",
+          "label": "محدوده فعالیت مجموعه",
+          "type": "text",
+          "placeholder": "مثلاً تهران یا سراسر کشور"
+        },
+        {
+          "id": "address",
+          "label": "آدرس مجموعه",
+          "type": "textarea",
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "بخش‌های وب‌سایت",
+      "description": "مشخص کنید کدام بخش‌ها در وب‌سایت شما حضور داشته باشند.",
+      "questions": [
+        {
+          "id": "page_0",
+          "label": "صفحه اصلی",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_1",
+          "label": "معرفی مجموعه",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_2",
+          "label": "معرفی خدمات حقوقی",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_3",
+          "label": "معرفی وکلا و کارشناسان",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_4",
+          "label": "مقالات و مطالب آموزشی",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_5",
+          "label": "اخبار و اطلاعیه‌ها",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_6",
+          "label": "سؤالات متداول",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_7",
+          "label": "نظرات مراجعان",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "page_8",
+          "label": "اطلاعات تماس و نقشه",
+          "type": "radio",
+          "options": [
+            "می‌خواهم",
+            "نمی‌خواهم"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "title": "خدمات حقوقی",
+      "description": "نحوهٔ معرفی خدمات و اطلاعات هر خدمت را مشخص کنید.",
+      "questions": [
+        {
+          "id": "service_page",
+          "label": "آیا برای هر خدمت حقوقی صفحه اختصاصی نیاز دارید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "service_info",
+          "label": "چه اطلاعاتی برای هر خدمت نمایش داده شود؟",
+          "type": "checkbox",
+          "options": [
+            "توضیحات خدمت",
+            "مراحل انجام کار",
+            "مدارک موردنیاز",
+            "هزینه یا تعرفه",
+            "سؤالات متداول",
+            "امکان ثبت درخواست"
+          ],
+          "wide": true
+        },
+        {
+          "id": "service_edit",
+          "label": "آیا می‌خواهید خودتان خدمات را در آینده اضافه یا ویرایش کنید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "requests",
+      "title": "ثبت درخواست و مشاوره آنلاین",
+      "description": "مسیر دریافت درخواست و ارتباط با مراجعان را تعریف کنید.",
+      "questions": [
+        {
+          "id": "online_request",
+          "label": "آیا کاربران باید بتوانند از طریق سایت درخواست ثبت کنند؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "request_types",
+          "label": "چه نوع درخواست‌هایی؟",
+          "type": "checkbox",
+          "options": [
+            "درخواست مشاوره",
+            "درخواست تماس",
+            "درخواست پیگیری امور حقوقی",
+            "رزرو وقت ملاقات"
+          ],
+          "wide": true
+        },
+        {
+          "id": "request_tracking",
+          "label": "آیا کاربران باید بتوانند وضعیت درخواست خود را آنلاین پیگیری کنند؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "tracking_code",
+          "label": "آیا برای هر درخواست کد پیگیری لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "user_info",
+          "label": "چه اطلاعاتی از کاربر دریافت شود؟",
+          "type": "checkbox",
+          "options": [
+            "نام و نام خانوادگی",
+            "شماره تماس",
+            "ایمیل",
+            "موضوع درخواست",
+            "توضیحات درخواست"
+          ],
+          "wide": true
+        },
+        {
+          "id": "documents",
+          "label": "آیا ارسال مدارک حقوقی توسط کاربران لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "verification",
+          "label": "آیا تأیید شماره تماس یا ایمیل لازم است؟",
+          "type": "radio",
+          "options": [
+            "پیامک",
+            "ایمیل",
+            "نیازی نیست",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "management",
+      "title": "مدیریت درخواست‌ها",
+      "description": "دسترسی‌ها و روش رسیدگی به درخواست‌ها را تعیین کنید.",
+      "questions": [
+        {
+          "id": "managers",
+          "label": "درخواست‌ها توسط چه کسانی مدیریت شوند؟",
+          "type": "radio",
+          "options": [
+            "فقط یک مدیر",
+            "چند کارمند یا وکیل با دسترسی‌های متفاوت",
+            "فعلاً پنل مدیریت لازم نیست",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "staff_access",
+          "label": "آیا هر کارمند باید فقط درخواست‌های مربوط به خودش را ببیند؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "status_change",
+          "label": "آیا تغییر وضعیت درخواست‌ها لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "internal_notes",
+          "label": "آیا یادداشت داخلی برای هر درخواست لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "status_sms",
+          "label": "آیا ارسال پیامک به کاربران درباره وضعیت درخواست لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "راه‌های ارتباطی",
+      "description": "می‌توانید چند راه ارتباطی را انتخاب کنید.",
+      "questions": [
+        {
+          "id": "channels",
+          "label": "از چه راه‌هایی با مراجعان در ارتباط باشید؟",
+          "type": "checkbox",
+          "options": [
+            "تماس تلفنی",
+            "واتساپ",
+            "تلگرام",
+            "ایمیل",
+            "فرم تماس",
+            "درخواست تماس مجدد",
+            "چت آنلاین",
+            "نقشه و آدرس"
+          ],
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "طراحی ظاهری",
+      "description": "سلیقهٔ بصری و دارایی‌های آمادهٔ مجموعه را بشناسیم.",
+      "questions": [
+        {
+          "id": "style",
+          "label": "سبک طراحی موردنظر",
+          "type": "radio",
+          "options": [
+            "رسمی و کلاسیک",
+            "مدرن و مینیمال",
+            "لوکس و حرفه‌ای",
+            "ساده و خلوت",
+            "انتخاب سبک توسط NEXORA"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "brand_color",
+          "label": "آیا رنگ سازمانی مشخصی دارید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "logo",
+          "label": "آیا لوگوی مجموعه آماده است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "inspiration",
+          "label": "آیا نمونه سایتی برای الهام دارید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "photos",
+          "label": "آیا تصاویر واقعی مجموعه یا اعضا در اختیار دارید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "title": "مدیریت محتوا",
+      "description": "بخش‌هایی را انتخاب کنید که پس از تحویل به‌روزرسانی می‌کنید.",
+      "questions": [
+        {
+          "id": "content_edit",
+          "label": "آیا می‌خواهید پس از تحویل سایت، محتوای آن را خودتان ویرایش کنید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "editable",
+          "label": "کدام بخش‌ها باید قابل ویرایش باشند؟",
+          "type": "checkbox",
+          "options": [
+            "خدمات",
+            "مقالات و اخبار",
+            "اطلاعات و معرفی اعضا",
+            "اطلاعات تماس",
+            "تصاویر",
+            "تمام موارد"
+          ],
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "title": "امکانات تکمیلی",
+      "description": "نیازهای امروز و برنامه‌های آیندهٔ وب‌سایت را از هم مشخص کنید.",
+      "questions": [
+        {
+          "id": "extra_0",
+          "label": "حساب کاربری مراجعان",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_1",
+          "label": "پنل اختصاصی موکل",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_2",
+          "label": "پنل اختصاصی وکلا",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_3",
+          "label": "تبادل فایل و مدارک",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_4",
+          "label": "پرداخت آنلاین",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_5",
+          "label": "مدیریت پرونده‌های حقوقی",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_6",
+          "label": "چند شعبه",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_7",
+          "label": "وب‌سایت چندزبانه",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "extra_8",
+          "label": "نسخه یا اپلیکیشن موبایل",
+          "type": "radio",
+          "options": [
+            "موردنیاز است",
+            "موردنیاز نیست",
+            "برای آینده"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "امنیت و محرمانگی",
+      "description": "انتظارات مجموعه دربارهٔ حفاظت از اطلاعات مراجعان را بیان کنید.",
+      "questions": [
+        {
+          "id": "confidential",
+          "label": "آیا اطلاعات و مدارک کاربران محرمانه محسوب می‌شوند؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "visibility",
+          "label": "چه کسانی مجاز به مشاهده اطلاعات درخواست‌ها باشند؟",
+          "type": "radio",
+          "options": [
+            "فقط مدیر",
+            "مدیر و کارمندان مجاز",
+            "وکیل یا مسئول مربوط به هر درخواست",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "terms",
+          "label": "آیا برای استفاده از فرم‌ها، تأیید شرایط و قوانین لازم است؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به مشاوره دارم"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "current",
+      "title": "وب‌سایت فعلی",
+      "description": "وضعیت دامنه، میزبانی و محتوای موجود را مشخص کنید.",
+      "questions": [
+        {
+          "id": "domain",
+          "label": "آیا دامنه فعلی باید حفظ شود؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "دامنه نداریم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "hosting",
+          "label": "آیا هاست فعلی دارید؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "اطلاع ندارم"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "preserve_content",
+          "label": "آیا آدرس صفحات و محتوای فعلی باید حفظ شوند؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر",
+            "نیاز به بررسی دارد"
+          ],
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "credentials",
+          "label": "آیا اطلاعات ورود یا دسترسی سایت فعلی در اختیار شماست؟",
+          "type": "radio",
+          "options": [
+            "بله",
+            "خیر"
+          ],
+          "required": true,
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "priorities",
+      "title": "اولویت‌ها و توضیحات نهایی",
+      "description": "آنچه برای موفقیت پروژه اهمیت بیشتری دارد، با ما در میان بگذارید.",
+      "questions": [
+        {
+          "id": "goals",
+          "label": "مهم‌ترین هدف شما از بازطراحی سایت چیست؟",
+          "type": "checkbox",
+          "options": [
+            "معرفی حرفه‌ای مجموعه",
+            "جذب مشتری و مراجعه‌کننده",
+            "دریافت درخواست آنلاین",
+            "مدیریت درخواست‌های حقوقی",
+            "توسعه خدمات آنلاین",
+            "سایر موارد"
+          ],
+          "wide": true
+        },
+        {
+          "id": "expected",
+          "label": "مهم‌ترین قابلیت مورد انتظار شما چیست؟",
+          "type": "textarea",
+          "required": true,
+          "wide": true
+        },
+        {
+          "id": "unwanted",
+          "label": "آیا قابلیت یا بخشی وجود دارد که اصلاً نمی‌خواهید در سایت باشد؟",
+          "type": "textarea",
+          "wide": true
+        },
+        {
+          "id": "notes",
+          "label": "توضیحات تکمیلی",
+          "type": "textarea",
+          "wide": true
+        }
+      ]
+    }
+  ],
+  "otherQuestion": {
+    "id": "goals_other",
+    "label": "سایر اهداف موردنظر",
+    "type": "text",
+    "required": true,
+    "wide": true
+  }
+}

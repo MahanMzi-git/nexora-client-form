@@ -8,3 +8,6 @@ playwright-report/
 *.log
 .npm-cache/
 .impeccable/cache/
+.dev.vars
+.dev.vars.*
+.wrangler/

@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { sections, PROJECT, CONFIRMATION, SUCCESS, otherQuestion, hasOther, answerText, type Answers } from '../../shared/questionnaire';
-import { answersSchema } from '../../shared/validation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CONFIRMATION, SUCCESS, answerText, type Answers } from '../../shared/form';
+import { project } from '../../shared/project';
+import { visibleQuestions, clearHiddenAnswers, type ProjectConfig } from '../../shared/form';
+import { createAnswersSchema } from '../../shared/validation';
 import { QuestionField } from './components/QuestionField';
 
 const fa = (n: number) => new Intl.NumberFormat('fa-IR').format(n);
 function Arrow() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>; }
 function Brand() { return <a href="#" className="brand" aria-label="نکسورا، ابتدای صفحه" dir="ltr"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d="M6 26V6l20 20V6" /></svg><span>NEXORA</span></a>; }
 
-export default function App() {
+export default function App({ config = project }: { config?: ProjectConfig } = {}) {
+  const { sections } = config;
+  const answersSchema = useMemo(() => createAnswersSchema(config), [config]);
   const [answers, setAnswers] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<'form' | 'review' | 'success'>('form');
@@ -19,7 +23,7 @@ export default function App() {
   const submissionId = useRef(crypto.randomUUID());
   const busy = useRef(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const completed = sections.filter(s => s.questions.filter(q => q.required).every(q => !!answers[q.id]) && s.questions.some(q => answerText(answers[q.id]) !== 'پاسخ داده نشده')).length;
+  const completed = sections.filter(s => s.questions.filter(q => !q.visibleWhen && q.required).every(q => !!answers[q.id]) && s.questions.some(q => answerText(answers[q.id]) !== 'پاسخ داده نشده')).length;
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -30,7 +34,7 @@ export default function App() {
   }, [mode]);
   useEffect(() => { if (mode !== 'form') { titleRef.current?.focus(); window.scrollTo({ top: 0 }); } }, [mode]);
   function change(id: string, value: string | string[]) {
-    setAnswers(old => { const next = { ...old, [id]: value }; if (id === 'goals' && !hasOther(next)) delete next.goals_other; return next; });
+    setAnswers(old => clearHiddenAnswers(config, { ...old, [id]: value }));
     setErrors(old => { const next = { ...old }; delete next[id]; return next; });
     setFailure(''); setConfirmed(false); submissionId.current = crypto.randomUUID();
   }
@@ -68,20 +72,20 @@ export default function App() {
     <header className="header"><div className="header-inner"><Brand /><span className="header-note">شناخت بهتر، شروع دقیق‌تر</span></div></header>
     <main id="main" className="page">
       <div className="intro">
-        <h1 ref={titleRef} tabIndex={-1}>{mode === 'review' ? 'مرور و تأیید پاسخ‌ها' : mode === 'success' ? 'از همراهی شما سپاسگزاریم' : 'فرم نیازسنجی و تعیین امکانات وب‌سایت'}</h1>
-        <p>{mode === 'form' ? 'لطفاً برای شناخت بهتر نیازها و انتظارات پروژه، سؤالات زیر را با دقت تکمیل کنید.' : mode === 'review' ? 'پاسخ‌ها را مرور کنید. برای اصلاح هر بخش، گزینهٔ ویرایش را انتخاب کنید.' : 'پاسخ‌های شما در اختیار تیم NEXORA قرار گرفت.'}</p>
-        <div className="project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 3v17M5 20h14M4 7h16M6 7l-3 7h6L6 7Zm12 0-3 7h6l-3-7Z" /></svg><span>{PROJECT}</span></div>
+        <h1 ref={titleRef} tabIndex={-1}>{mode === 'review' ? 'مرور و تأیید پاسخ‌ها' : mode === 'success' ? 'از همراهی شما سپاسگزاریم' : config.formTitle}</h1>
+        <p>{mode === 'form' ? config.formDescription : mode === 'review' ? 'پاسخ‌ها را مرور کنید. برای اصلاح هر بخش، گزینهٔ ویرایش را انتخاب کنید.' : 'پاسخ‌های شما در اختیار تیم NEXORA قرار گرفت.'}</p>
+        <div className="project">{config.projectIcon === 'scales' && <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 3v17M5 20h14M4 7h16M6 7l-3 7h6L6 7Zm12 0-3 7h6l-3-7Z" /></svg>}<span>{config.projectName}</span></div>
       </div>
       {mode === 'success' ? <div className="success-box" role="status"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="2" /><path d="m14 24 7 7 14-15" stroke="currentColor" strokeWidth="2" /></svg><h2>پاسخ‌ها با موفقیت ارسال شد</h2><p>{SUCCESS}</p></div> : <div className={`layout ${mode === 'review' ? 'review-layout' : ''}`}>
         {mode === 'form' && <aside className="sidebar"><nav aria-label="بخش‌های پرسش‌نامه"><p className="nav-title">بخش‌های پرسش‌نامه</p>{sections.map(s => <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? 'location' : undefined}>{s.title}<span aria-hidden="true" className="nav-dot" /></a>)}</nav><div className="progress-info"><span>{fa(completed)} از {fa(sections.length)} بخش تکمیل شده</span><progress value={completed} max={sections.length} aria-label="بخش‌های تکمیل‌شده" /><p>پاسخ‌ها تا زمانی که این صفحه باز است حفظ می‌شوند.</p></div></aside>}
         <form noValidate onSubmit={e => { e.preventDefault(); if (mode === 'form') review(); else void submit(); }} className="questionnaire" aria-busy={loading}>
           <div className="honeypot" aria-hidden="true"><label htmlFor="website">Website</label><input id="website" ref={website} name="website" tabIndex={-1} autoComplete="off" /></div>
-          {mode === 'form' && <div className="form-note"><span>فیلدهای دارای <b className="required">*</b> الزامی هستند.</span><span>در انتخاب‌ها تردید دارید؟ «نیاز به مشاوره دارم» را انتخاب کنید.</span></div>}
+          {mode === 'form' && <div className="form-note"><span>فیلدهای دارای <b className="required">*</b> الزامی هستند.</span>{config.selectionHint && <span>{config.selectionHint}</span>}</div>}
           {mode === 'form' && Object.keys(errors).length > 0 && <div className="error-banner" role="alert">لطفاً {fa(Object.keys(errors).length)} پاسخ مشخص‌شده را تکمیل یا اصلاح کنید.</div>}
-          {sections.map(s => <section key={s.id} id={s.id} className={`question-section ${s.id === 'pages' || s.id === 'extras' ? 'compact-section' : ''}`}>
+          {sections.map(s => <section key={s.id} id={s.id} className={`question-section ${s.layout === 'rows' ? 'compact-section' : ''}`}>
             <div className="section-heading"><div><h2>{s.title}</h2>{mode === 'form' && <p>{s.description}</p>}</div>{mode === 'review' && <button type="button" className="text-button" onClick={() => edit(s.id)} disabled={loading}>ویرایش</button>}</div>
-            {mode === 'form' ? <div className="fields grid grid-cols-1 md:grid-cols-2">{s.questions.map(q => <QuestionField key={q.id} question={q} answers={answers} error={errors[q.id]} onChange={change} />)}{s.id === 'priorities' && hasOther(answers) && <QuestionField question={otherQuestion} answers={answers} error={errors.goals_other} onChange={change} />}</div>
-              : <dl className="review-answers">{[...s.questions, ...(s.id === 'priorities' && hasOther(answers) ? [otherQuestion] : [])].map(q => <div key={q.id}><dt>{q.label}</dt><dd dir="auto">{answerText(answers[q.id])}</dd></div>)}</dl>}
+            {mode === 'form' ? <div className="fields grid grid-cols-1 md:grid-cols-2">{visibleQuestions(s, answers).map(q => <QuestionField key={q.id} question={q} answers={answers} error={errors[q.id]} onChange={change} />)}</div>
+              : <dl className="review-answers">{visibleQuestions(s, answers).map(q => <div key={q.id}><dt>{q.label}</dt><dd dir="auto">{answerText(answers[q.id])}</dd></div>)}</dl>}
           </section>)}
           <div className="form-actions">
             {mode === 'review' && <label className="confirmation"><input id="confirmation" type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} disabled={loading} /><span>{CONFIRMATION}</span></label>}

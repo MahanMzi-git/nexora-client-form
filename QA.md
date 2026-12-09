@@ -1,38 +1,54 @@
-# Verification — 7 December 2026
+# Workers + Brevo migration verification
 
-All results below were observed locally; no real SMTP credentials were provided.
+Verified locally on **7 December 2026**. Historical SMTP test evidence is preserved separately in [docs/qa-smtp-before-migration.md](docs/qa-smtp-before-migration.md); it is not presented as current Worker evidence.
 
-| Check | Result |
+No Cloudflare deployment, GitHub push, paid service activation or real email has been performed during this migration.
+
+| Check | Actual result |
 | --- | --- |
-| Dependency install and lockfile | Passed; `package-lock.json` generated |
-| TypeScript frontend/shared/backend | Passed, `npm run check` as part of final build |
-| Production frontend and backend compilation | Passed, `npm run build` |
-| Backend/validation/mail tests | 12 passed on Vitest 5.1.2 |
-| Browser tests | 2 passed in installed Microsoft Edge, Playwright 1.65.2 |
-| Express production smoke | Passed: HTML, JS asset, health, API 404, Helmet CSP |
-| Client bundle inspection | Passed: no SMTP variable names, recipient addresses or test secret sentinel |
-| Dependency audit after updates | 0 vulnerabilities reported by npm |
-| Missing SMTP startup configuration | Startup correctly exited with Persian configuration error |
-| Mechanical design scan | No findings from the Impeccable source detector |
-| Git whitespace check | Passed; no commits, remote changes or pushes performed |
+| Dependencies / lockfile | Installed; Express, SMTP and obsolete Node-server dependencies removed |
+| TypeScript | Passed for frontend/shared code and Worker using Cloudflare runtime types |
+| Production frontend build | Passed; configuration extraction changes the JS bundle; CSS hash and local Persian fonts remain unchanged |
+| Wrangler compatibility / config | `npm run deploy:check` passed; Wrangler 4.171.1 bundled the Worker and recognized Static Assets and native rate-limit bindings; no upload/deploy |
+| Worker size | Dry run after configuration extraction: 812.18 KiB uncompressed, 128.74 KiB gzip |
+| Automated API/validation/Brevo/configuration tests | **35 passed**, Vitest 5.1.2; all Brevo requests mocked |
+| Native workerd compatibility | `npm run test:production` passed with local workerd 1.20261203.1 |
+| Existing UI tests | **2 passed** in installed Edge through Playwright 1.65.2 |
+| Dependency audit | `npm audit` reported **0 vulnerabilities** |
+| Questionnaire preservation | Default configuration compared against a fixture captured before extraction: all twelve sections, 59 base questions and the conditional other-goal field retain their content/options/order |
+| Frontend credentials | Production smoke scans JS/CSS for server variable names, recipient addresses and test-secret sentinel; no matches |
+| Git | Existing history/origin retained; migration is an uncommitted working-tree change; no push or deploy |
 
-## Backend coverage
+## Additional reusable-configuration verification
 
-Required answers tested individually; email/phone/option types, consultation answers and Persian phone digits; conditional other-goal text; duplicate checkbox and unknown-field rejection; honeypot; rate limits; malformed JSON; 128KB body limit; mandatory confirmation; arbitrary-recipient rejection; safe HTML encoding; every section and question in HTML/plain-text email; empty optional answers; both intended recipients; Nodemailer JSON message generation; SMTP failure; partial acceptance and retry to remaining recipients; repeated and concurrent submission protection.
+Seven new tests in `tests/project-config.test.tsx` pass. They verify the default config against a pre-extraction golden fixture, server-render both the default and a second form, validate unrelated field IDs and conditional/required checkbox behavior, clear hidden answers, generate safe complete HTML/text email with a different subject/summary, and submit the alternative form through the same Worker to mocked Brevo. Browser tests still pass for default review/edit/confirmation/failure/retry. No CSS, runtime dependency, Wrangler configuration, secrets scheme or deployment architecture changes were needed for this extraction; the existing migration work was preserved. See [configuration guide](docs/form-configuration.md) for the exact scope and future-project procedure.
 
-## Rendered browser review
+The engine is reusable for configuration-defined forms using the supported controls and simple conditions. Uploads, complex conditional logic, other locales and simultaneous tenant routing are outside this scope. No real email or remote CPU-budget verification was added by this refactor.
 
-Widths: 360, 390, 768, 1024 and 1440 CSS pixels, 900px viewport height. All passed the page overflow check. Desktop and mobile screenshots of the opening form and supplementary feature controls were visually inspected. Native controls, local Persian font, right-to-left text, section hierarchy, wrapping and sidebar/mobile index were reviewed. Input borders were strengthened to 3.40:1 against white; secondary text 5.46:1 and placeholders 4.64:1.
+## API and email tests
 
-The complete interaction test covers empty-form errors and focus, filling required answers, conditional other-goal text, full review, section editing, required confirmation, failed API submission with answers preserved, retry with the same ID, successful confirmation and no local/session storage use. API responses in this browser test are mocked; actual Express route tests exercise the backend separately.
+- Every required field tested individually; Persian phone digits, consultation choices, conditional other-goal validation, invalid field types/options, unknown fields, duplicate selections and length limits.
+- Exact existing Persian email subject, project name, representative/company/contact details, Tehran-local submission time, RTL HTML and plain-text bodies, all section/question labels, empty optional answers, conditional other text and safe HTML encoding.
+- Safe parsing of multiple recipients, duplicate removal, adding a third recipient without business-code edits, rejection of empty addresses, invalid sender and CRLF/header injection.
+- Fixed HTTPS Brevo endpoint, server-only api-key header, both configured recipients in a single request, both content formats and the original submission UUID as the provider idempotency key.
+- No success while provider response is pending; success requires 201 and nonempty messageId. HTTP 400/401/402/403/429/500/503, invalid JSON, missing messageId, unexpected success status, timeout/network error, retry and provider duplicate error are covered. Provider bodies/secrets are not exposed.
+- In-isolate simultaneous/repeated submission behavior, changed-answer conflict, cache expiry, honeypot, required confirmation, arbitrary-recipient rejection, content type, malformed JSON, actual byte-size limit with missing/lying Content-Length, native limiter invocation, Retry-After, fail-closed missing limiter, Origin/Fetch-Metadata checks, rejected preflight, health, API 404 and security headers.
 
-Reproduce with `npm test`, `npm run build`, `npm run test:production`, then `$env:PLAYWRIGHT_CHANNEL='msedge'; npm run test:ui` in PowerShell. Otherwise install Chromium using `npx playwright install chromium` and run `npm run test:ui` without that environment override. Screenshots are generated under ignored `test-results/`.
+## Local native runtime smoke
 
-## Remaining external verification
+Wrangler starts an actual local workerd service with production-built assets, deliberately empty email credentials and local-only bindings. The test requests the home HTML and bundled JS, checks CSP, tests JSON API 404 independently from missing-page 404, required-input validation, cross-origin rejection and repeated requests against the actual Cloudflare rate-limit binding. Nothing in this test can send a valid Brevo email. The first test harness attempt used Wrangler's placeholder request hostname, which triggered the HTTPS redirect; the harness was corrected to use the actual loopback URL. A later repeated run stalled during harness startup; that test process was stopped and the harness now explicitly forces local mode, disables dev registry/watch and applies request timeouts. The final run passed in 8.65 seconds. Wrangler metrics are disabled in the project configuration.
 
-- Real Gmail/SMTP authentication and mailbox delivery to both recipients require the sender's credentials. Acceptance by SMTP does not prove eventual inbox delivery or prevent later bounces.
-- No Render service or public URL has been created. Deployment requires the user's hosting account, SMTP-capable plan, environment variables and repository publication. Free Render blocks SMTP ports; the provided Blueprint uses Starter.
-- Duplicate protection and rate limiting are in memory for one Node instance. They do not survive process restarts or coordinate multiple replicas.
-- Firefox, Safari, real mobile devices, screen-reader software and mailbox-client visual rendering have not been tested. HTML email structure and escaping were tested with mocks; screenshots cover the web form.
-- Vite prints harmless Rollup annotation warnings in upstream Zod code; both final builds completed successfully.
-- Initial restricted-shell npm/esbuild attempts were blocked by the environment; authorized runs completed. Initial browser run lacked bundled Chromium; final browser checks used installed Edge successfully.
+## Browser checks
+
+Existing tests passed without changes: widths 360/390/768/1024/1440, RTL, no page overflow, no browser runtime errors; empty-form validation/focus; all required fields; conditional other text; full review and editing; final confirmation; failed send with preserved answers; retry with the same UUID; success; no localStorage/sessionStorage. API responses in the browser test are mocked; backend behavior is tested separately. The interface and questionnaire implementation were not redesigned or rewritten.
+
+## Remaining production checks
+
+- Creating/approving the Brevo account, sender verification, creating a real API key, Cloudflare OAuth/secrets and deployment require the owner. No real provider acceptance, inbox delivery or public URL is claimed.
+- Cloudflare Free's actual 10ms CPU budget, regional behavior, quota consumption and provider policies require testing in the deployed Free account. Local workerd compatibility is not evidence of remote CPU usage or account activation.
+- Brevo acceptance does not confirm eventual delivery to each mailbox. Check both inboxes/spam and Brevo Transactional logs, including bounces/blocked recipients. HTML email rendering in actual mail clients, Safari/Firefox, physical mobile devices and screen-reader software remain untested.
+- Rate limiting is approximate/per location. Dedupe cache is per isolate and ephemeral; Brevo's documented idempotency window is 30 minutes. Global exactly-once or a strict global daily quota is not provided without persistent infrastructure. Ambiguous provider duplicates remain errors, not invented success.
+- Source docs for free quotas: [Cloudflare pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Brevo pricing](https://www.brevo.com/pricing/), checked 7 December 2026. No unlimited-use or permanent-service guarantee is made.
+- Initial dependency download had ECONNRESET; retry succeeded. Vite still emits nonfatal upstream Zod annotation warnings; build completes.
+
+Reproduce: `npm ci`, `npm run check`, `npm test`, `npm run build`, `npm run deploy:check`, `npm run test:production`, then `npm run test:ui` (or installed Edge as documented in README).
