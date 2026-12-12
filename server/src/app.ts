@@ -80,6 +80,9 @@ export function createWorker(fetcher: typeof fetch = fetch, now: () => number = 
           return json({ message: error instanceof RangeError ? 'حجم پاسخ‌ها بیش از حد مجاز است.' : 'ساختار درخواست معتبر نیست.' }, error instanceof RangeError ? 413 : 400);
         }
         if (input && typeof input === 'object' && 'website' in input && input.website) return json({ message: 'ارسال فرم معتبر نیست.' }, 400);
+        if (input && typeof input === 'object' && 'submissionId' in input && typeof input.submissionId === 'string') {
+          input.submissionId = input.submissionId.trim().toLowerCase();
+        }
         const parsed = submissionSchema.safeParse(input);
         if (!parsed.success) return json({ message: 'لطفاً پاسخ‌های مشخص‌شده را بررسی کنید.', errors: Object.fromEntries(parsed.error.issues.map(i => [String(i.path.at(-1)), i.message])) }, 400);
         let config;

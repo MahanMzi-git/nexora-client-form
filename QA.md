@@ -1,4 +1,20 @@
-# Workers + Brevo migration verification
+# Submission ID normalization verification
+
+Verified locally on **12 December 2026** on branch `fix/submission-id-normalization`, created from clean `main`.
+
+The Worker trims surrounding whitespace and lowercases string `submissionId` values before schema validation. The validated UUID is used for in-isolate deduplication and the Brevo idempotency key. UUID validation, answer fingerprints, retry handling, concurrency handling and cache lifetime otherwise retain their existing behavior.
+
+Tests verify case-insensitive UUID deduplication, surrounding whitespace, the normalized provider key, HTTP 409 for changed answers under the same normalized ID, independent delivery for different IDs with identical answers, rejection of malformed/non-string IDs, concurrent normalized duplicates and retries after a provider timeout. Brevo calls are mocked.
+
+| Check | Actual result |
+| --- | --- |
+| `npm run check` | Passed: frontend/shared and Worker TypeScript checks |
+| `npm test` | Passed: **43 tests in 3 files** |
+| `npm run build` | Passed; nonfatal upstream Zod annotation warnings |
+
+Only `server/src/app.ts`, `tests/server.test.ts` and `QA.md` are changed. At the initial local verification, no commit, push, merge, deployment or real email had been performed. Before committing, the complete diff against `main` was reviewed, and `npm test` (43 tests in 3 files) and `npm run check` passed again. UI tests, native workerd smoke, Wrangler dry run and dependency audit were not rerun for this fix; the migration results below are historical evidence.
+
+## Historical Workers + Brevo migration verification
 
 Verified locally on **7 December 2026**. Historical SMTP test evidence is preserved separately in [docs/qa-smtp-before-migration.md](docs/qa-smtp-before-migration.md); it is not presented as current Worker evidence.
 
@@ -17,7 +33,7 @@ No Cloudflare deployment, GitHub push, paid service activation or real email has
 | Dependency audit | `npm audit` reported **0 vulnerabilities** |
 | Questionnaire preservation | Default configuration compared against a fixture captured before extraction: all twelve sections, 59 base questions and the conditional other-goal field retain their content/options/order |
 | Frontend credentials | Production smoke scans JS/CSS for server variable names, recipient addresses and test-secret sentinel; no matches |
-| Git | Existing history/origin retained; migration is an uncommitted working-tree change; no push or deploy |
+| Git (at migration verification) | Existing history/origin retained; migration was an uncommitted working-tree change; no push or deploy |
 
 ## Additional reusable-configuration verification
 
@@ -30,7 +46,7 @@ The engine is reusable for configuration-defined forms using the supported contr
 - Every required field tested individually; Persian phone digits, consultation choices, conditional other-goal validation, invalid field types/options, unknown fields, duplicate selections and length limits.
 - Exact existing Persian email subject, project name, representative/company/contact details, Tehran-local submission time, RTL HTML and plain-text bodies, all section/question labels, empty optional answers, conditional other text and safe HTML encoding.
 - Safe parsing of multiple recipients, duplicate removal, adding a third recipient without business-code edits, rejection of empty addresses, invalid sender and CRLF/header injection.
-- Fixed HTTPS Brevo endpoint, server-only api-key header, both configured recipients in a single request, both content formats and the original submission UUID as the provider idempotency key.
+- Fixed HTTPS Brevo endpoint, server-only api-key header, both configured recipients in a single request and both content formats. The submission UUID is the provider idempotency key; the normalization fix above now trims and lowercases it before validation and use.
 - No success while provider response is pending; success requires 201 and nonempty messageId. HTTP 400/401/402/403/429/500/503, invalid JSON, missing messageId, unexpected success status, timeout/network error, retry and provider duplicate error are covered. Provider bodies/secrets are not exposed.
 - In-isolate simultaneous/repeated submission behavior, changed-answer conflict, cache expiry, honeypot, required confirmation, arbitrary-recipient rejection, content type, malformed JSON, actual byte-size limit with missing/lying Content-Length, native limiter invocation, Retry-After, fail-closed missing limiter, Origin/Fetch-Metadata checks, rejected preflight, health, API 404 and security headers.
 
