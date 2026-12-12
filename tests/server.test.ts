@@ -72,13 +72,51 @@ describe('Worker API and mocked Brevo HTTPS flow', () => {
     expect(JSON.stringify([...response.headers])).not.toContain('test-only-api-key');
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
-  it('does not return success while Brevo is pending; blocks concurrent duplicates and reuses confirmed success', async () => {
+  it('deduplicates uppercase and lowercase UUIDs and sends the lowercase provider key', async () => {
+    const fetcher = mockBrevo(); const worker = createWorker(fetcher);
+    const p = { ...payload(), submissionId: 'abcdef01-2345-4678-9abc-def012345678' };
+    expect((await worker.fetch(req({ ...p, submissionId: p.submissionId.toUpperCase() }), env())).status).toBe(200);
+    expect((await worker.fetch(req(p), env())).status).toBe(200);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetcher.mock.calls[0][1]!.body as string).headers.idempotencyKey).toBe(p.submissionId);
+  });
+  it('trims surrounding UUID whitespace before validation and deduplication', async () => {
+    const fetcher = mockBrevo(); const worker = createWorker(fetcher); const p = payload();
+    expect((await worker.fetch(req({ ...p, submissionId: ` \t${p.submissionId}\r\n ` }), env())).status).toBe(200);
+    expect((await worker.fetch(req(p), env())).status).toBe(200);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetcher.mock.calls[0][1]!.body as string).headers.idempotencyKey).toBe(p.submissionId);
+  });
+  it('returns 409 for different answers with the same normalized UUID', async () => {
+    const fetcher = mockBrevo(); const worker = createWorker(fetcher);
+    const p = { ...payload(), submissionId: 'abcdef01-2345-4678-9abc-def012345678' };
+    expect((await worker.fetch(req(p), env())).status).toBe(200);
+    expect((await worker.fetch(req({ ...p, submissionId: ` ${p.submissionId.toUpperCase()} `, answers: { ...p.answers, company: 'تغییر' } }), env())).status).toBe(409);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('delivers identical answers independently when UUIDs differ', async () => {
+    const fetcher = mockBrevo(); const worker = createWorker(fetcher);
+    const p = { ...payload(), submissionId: 'abcdef01-2345-4678-9abc-def012345678' };
+    const otherId = 'abcdef01-2345-4678-9abc-def012345679';
+    expect((await worker.fetch(req(p), env())).status).toBe(200);
+    expect((await worker.fetch(req({ ...p, submissionId: otherId }), env())).status).toBe(200);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(call => JSON.parse(call[1]!.body as string).headers.idempotencyKey)).toEqual([p.submissionId, otherId]);
+  });
+  it('still rejects malformed and non-string submission IDs after normalization', async () => {
+    const fetcher = mockBrevo(); const worker = createWorker(fetcher); const p = payload();
+    for (const submissionId of [undefined, null, 123, {}, [], ' \t ', ' not-a-uuid ', ` ${p.submissionId}extra `]) {
+      expect((await worker.fetch(req({ ...p, submissionId }), env())).status).toBe(400);
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('does not return success while Brevo is pending; blocks concurrent normalized duplicates and reuses confirmed success', async () => {
     let resolve!: (v: Response) => void;
     const fetcher = vi.fn<typeof fetch>(() => new Promise(r => { resolve = r; }));
     const worker = createWorker(fetcher); const p = payload(); let done = false;
     const first = worker.fetch(req(p), env()).then(r => { done = true; return r; });
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1)); expect(done).toBe(false);
-    expect((await worker.fetch(req(p), env())).status).toBe(409);
+    expect((await worker.fetch(req({ ...p, submissionId: ` ${p.submissionId.toUpperCase()} ` }), env())).status).toBe(409);
     resolve(accepted()); expect((await first).status).toBe(200);
     expect((await worker.fetch(req(p), env())).status).toBe(200); expect(fetcher).toHaveBeenCalledTimes(1);
     expect((await worker.fetch(req({ ...p, answers: { ...p.answers, company: 'تغییر' } }), env())).status).toBe(409);
@@ -92,10 +130,10 @@ describe('Worker API and mocked Brevo HTTPS flow', () => {
   it.each([new Response('not json', { status: 201 }), Response.json({}, { status: 201 }), Response.json({ messageId: '' }, { status: 201 }), Response.json({ messageId: 'id' }, { status: 200 })])('rejects malformed or unconfirmed success response %#', async response => {
     expect((await createWorker(vi.fn<typeof fetch>(async () => response)).fetch(req(payload()), env())).status).toBe(502);
   });
-  it('handles network/timeout failure and retries with unchanged payload/ID', async () => {
+  it('handles network/timeout failure and retries with unchanged answers and normalized ID', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new DOMException('secret detail', 'TimeoutError')).mockResolvedValueOnce(accepted());
     const worker = createWorker(fetcher); const p = payload();
-    expect((await worker.fetch(req(p), env())).status).toBe(502);
+    expect((await worker.fetch(req({ ...p, submissionId: ` ${p.submissionId.toUpperCase()} ` }), env())).status).toBe(502);
     expect((await worker.fetch(req(p), env())).status).toBe(200);
     for (const call of fetcher.mock.calls) expect(JSON.parse(call[1]!.body as string).headers.idempotencyKey).toBe(p.submissionId);
   });
